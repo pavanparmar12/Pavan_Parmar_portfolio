@@ -1,71 +1,45 @@
 # Pavan Parmar Portfolio
 
-A responsive, dark-theme personal portfolio built with HTML5, CSS3, JavaScript and Bootstrap 5.
-
-## Pages
-
-- `index.html` - home and introduction
-- `about.html` - biography, education, experience and skills
-- `projects.html` - project cards and certifications
-- `contact.html` - contact details and validated contact form
+A responsive portfolio built with HTML, CSS, JavaScript, Bootstrap 5, and a Django + SQLite backend for contact messages.
 
 ## Run locally
 
-Open `index.html` directly in a browser, or start a local server:
+From the project directory in PowerShell:
 
-```bash
-python -m http.server 8000
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
 ```
 
-Then visit `http://localhost:8000`.
+Open `http://127.0.0.1:8000/`. Contact form messages are saved to the local `db.sqlite3` database.
 
-## Configure personal details
+## View saved messages
 
-Edit the `portfolioConfig` object in `js/script.js`:
+1. Open `http://127.0.0.1:8000/admin/`.
+2. Sign in using the superuser account created above.
+3. Open **Contact messages**.
 
-```js
-const portfolioConfig = {
-  email: "your-email@example.com",
-  phone: "+91...",
-  linkedin: "https://www.linkedin.com/in/your-profile/"
-};
-```
+The database file is excluded from Git so private submissions are not uploaded to the repository.
 
-Replace `images/profile.svg` with `images/profile.jpg` if desired, and update image references in the HTML pages.
-Add projects and certificates directly in `projects.html`. Replace the editable project card with verified project information.
+## Contact form behavior
 
-The contact form opens the visitor's email application because this project is entirely static. No message is stored by the website.
+The form validates input in the browser and on the server. Django protects submissions with CSRF validation. Successful messages are stored in SQL; the form does not email them automatically.
 
-## Create the GitHub repository
+## Personal details and assets
 
-1. Create a public repository named `pavan-portfolio` on GitHub.
-2. Initialize and publish this project from the project folder:
+- Contact links: edit `portfolioConfig` in `js/script.js`.
+- Profile photo: replace `images/profile.jpg`.
+- Projects and certificates: edit `projects.html`.
 
-```bash
-git init
-git branch -M main
-git add .
-git commit -m "Initial portfolio website"
-git remote add origin https://github.com/pavanparmar12/pavan-portfolio.git
-git push -u origin main
-```
+## Deployment
 
-Replace the repository URL if the repository name or account differs.
+GitHub Pages only serves static files and cannot run Django or SQLite. To save real visitor submissions, deploy this project to a Django-capable host and configure production settings, a secret key, allowed hosts, and a persistent database. Do not use the development server or SQLite on an ephemeral production host.
 
-## Deploy with GitHub Pages
-
-1. Open the repository on GitHub.
-2. Select **Settings**.
-3. Select **Pages** from the sidebar.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select `main` as the branch and `/ (root)` as the folder.
-6. Save and wait for deployment.
-
-The site will normally be published at:
-
-`https://pavanparmar12.github.io/pavan-portfolio/`
-
-## Update the website
+## Update source on GitHub
 
 ```bash
 git add .

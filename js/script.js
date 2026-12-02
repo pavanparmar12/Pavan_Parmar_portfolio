@@ -1,7 +1,7 @@
 const portfolioConfig = {
-  email: "",
-  phone: "",
-  linkedin: ""
+  email: "pavanpanwar121299@gmail.com",
+  phone: "+919754502912",
+  linkedin: "https://www.linkedin.com/in/pavan-parmar-6a7b02230/"
 };
 
 document.querySelectorAll(".current-year").forEach((element) => {
@@ -98,15 +98,55 @@ if (contactForm) {
       return;
     }
 
-    if (!portfolioConfig.email) {
-      status.textContent = "Email delivery is not configured. Configure portfolioConfig.email in js/script.js.";
-      return;
-    }
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    status.textContent = "Saving your message...";
 
-    const data = new FormData(contactForm);
-    const subject = encodeURIComponent(data.get("subject"));
-    const body = encodeURIComponent(`Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`);
-    status.textContent = "Opening your email application...";
-    window.location.href = `mailto:${portfolioConfig.email}?subject=${subject}&body=${body}`;
+    fetch("/api/contact/", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken")
+      },
+      body: new FormData(contactForm)
+    })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) {
+          if (result.errors) {
+            Object.entries(result.errors).forEach(([name, errors]) => {
+              const field = contactForm.elements.namedItem(name);
+              if (field) {
+                setInvalid(field, true);
+                field.setAttribute("aria-describedby", `${field.id}-error`);
+                const feedback = field.parentElement.querySelector(".invalid-feedback");
+                if (feedback) feedback.textContent = errors.join(" ");
+              }
+            });
+            status.textContent = "Please correct the highlighted fields.";
+            contactForm.querySelector(".is-invalid")?.focus();
+            return;
+          }
+          throw new Error(result.error || "The message could not be saved.");
+        }
+
+        status.textContent = result.message;
+        contactForm.reset();
+        contactForm.querySelectorAll(".is-invalid").forEach((field) => {
+          setInvalid(field, false);
+        });
+      })
+      .catch((error) => {
+        status.textContent = error.message || "Could not connect to the server. Please try again.";
+      })
+      .finally(() => {
+        submitButton.disabled = false;
+      });
   });
+}
+
+function getCookie(name) {
+  const cookie = document.cookie
+    .split("; ")
+    .find((item) => item.startsWith(`${name}=`));
+  return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
 }
